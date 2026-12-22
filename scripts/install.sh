@@ -7,8 +7,15 @@ if [ "$#" -ne 1 ]; then
 fi
 
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+# The installed directory must match the extension ID in the manifest.
+extension_id=$(sed -n 's/^id = "\([a-z0-9-]*\)"$/\1/p' "$root/extension.toml")
+if [ -z "$extension_id" ]; then
+    echo "Missing or invalid extension ID in extension.toml." >&2
+    exit 1
+fi
+
 extensions=$1/extensions
-target=$extensions/installed/quarto
+target=$extensions/installed/$extension_id
 
 if [ -e "$target" ] || [ -L "$target" ]; then
     echo "An extension already exists at $target. Move it aside before installing." >&2
@@ -21,7 +28,7 @@ if [ ! -s "$root/grammars/quarto.wasm" ]; then
 fi
 
 mkdir -p "$extensions/installed"
-staging=$(mktemp -d "$extensions/quarto.XXXXXXXX")
+staging=$(mktemp -d "$extensions/$extension_id.XXXXXXXX")
 trap 'rm -rf -- "$staging"' EXIT
 trap 'exit 1' HUP INT TERM
 mkdir "$staging/grammars"

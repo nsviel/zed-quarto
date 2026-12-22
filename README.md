@@ -12,7 +12,7 @@ profile=$(mktemp -d)
 zed --user-data-dir "$profile" tests/qualification.qmd
 ```
 
-Pour un profil existant, quitter Zed, déplacer toute ancienne extension `quarto` hors de son dossier `extensions/installed/`, puis passer le dossier de données du profil au script. Le chemin par défaut sous Linux est `${XDG_DATA_HOME:-$HOME/.local/share}/zed`. Les couleurs HTML, LaTeX et WGSL utilisent respectivement les extensions Zed HTML, LaTeX et WGSL/WESL si elles sont installées dans ce profil.
+L’identifiant du paquet est `nsviel-quarto2`. Pour migrer un profil qui utilise encore une extension installée sous `quarto`, quitter Zed et déplacer cette ancienne extension hors de `extensions/installed/` avant de lancer le script. Les deux paquets déclarent le langage Quarto pour les fichiers `.qmd`. Passer au script le dossier de données du profil à mettre à jour. Le chemin par défaut sous Linux est `${XDG_DATA_HOME:-$HOME/.local/share}/zed`. Les couleurs HTML, LaTeX et WGSL utilisent respectivement les extensions Zed HTML, LaTeX et WGSL/WESL si elles sont installées dans ce profil.
 
 Voir la [documentation](docs/README.md) pour la reconstruction du WASM et la qualification.
 
