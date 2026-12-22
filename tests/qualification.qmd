@@ -1,0 +1,61 @@
+---
+title: "Qualification Quarto 2"
+format:
+  revealjs:
+    slide-number: true
+tags: [quarto, zed]
+---
+
+<!-- BLOC: Présentation -->
+
+## Colonnes {#sec-colonnes .demo}
+
+::::: {.columns}
+:::: {.column width="50%"}
+::: {.fragment .confetti}
+[Premier fragment]{.accent role="note"} puis {{< meta title >}}.
+:::
+::: {.fragment}
+Deuxième fragment.
+:::
+::::
+:::::
+
+<!-- Commentaire ordinaire -->
+
+## Langages
+
+```wgsl
+@compute @workgroup_size(1)
+fn simple_shader() {}
+```
+
+```{#shader .wgsl filename="compute.wgsl"}
+@compute @workgroup_size(1)
+fn attributed_shader() {}
+```
+
+```{.python filename="script.py"}
+def first():
+    return "one"
+```
+
+```{python}
+#| echo: false
+#| label: cell-example
+print("two")
+```
+
+```{=html}
+<span class="sample">HTML brut</span>
+```
+
+```{<html}
+<strong>Lecteur HTML</strong>
+```
+
+Texte avec `<span class="sample">HTML inline</span>`{=html} et $\alpha + x^2$.
+
+$$
+\frac{a}{b}
+$$ {#eq-fraction}

@@ -1,0 +1,14 @@
+id = "quarto"
+name = "Quarto"
+version = "0.3.0"
+schema_version = 1
+description = "Quarto 2 Markdown support for Zed"
+repository = "https://github.com/nsviel/zed-quarto-extension"
+authors = ["nsviel", "Chris Kennedy (original Zed extension)"]
+
+# The bundled WASM exports the official grammar under the isolated Zed key
+# "quarto". See scripts/build-grammar.sh for the compiler invocation.
+[grammars.quarto]
+repository = "https://github.com/quarto-dev/q2"
+rev = "5a9c7e5751375b82b311d3eb14a552c54647c520"
+path = "crates/tree-sitter-qmd/tree-sitter-markdown"
