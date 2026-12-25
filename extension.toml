@@ -3,7 +3,7 @@ name = "Quarto"
 version = "0.3.0"
 schema_version = 1
 description = "Quarto 2 Markdown support for Zed"
-repository = "https://github.com/nsviel/zed-quarto-extension"
+repository = "https://github.com/nsviel/quarto-zed"
 authors = ["nsviel", "Chris Kennedy (original Zed extension)"]
 
 # The bundled WASM exports the official grammar under the isolated Zed key
