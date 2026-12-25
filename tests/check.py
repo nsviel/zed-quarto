@@ -22,7 +22,7 @@ def check(grammar, work):
             [cli, command, "--config-path", str(config), *args, str(FIXTURE)],
             cwd=grammar,
             text=True,
-            env={**os.environ, "XDG_CACHE_HOME": str(work / "cache")},
+            env={**os.environ, "XDG_CACHE_HOME": str(work / "cache"), "NO_COLOR": "1"},
         )
 
     tree = tree_sitter("parse", "--cst")
