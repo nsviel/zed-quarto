@@ -1,0 +1,77 @@
+#!/bin/sh
+# Installs the extension into Zed for the current account. The sources can be removed afterwards.
+# Usage: ./install [--check]
+#   ./install          keeps a copy under $XDG_DATA_HOME/quarto-zed and replaces Zed's installed extension with it.
+#   ./install --check  read only: succeeds when Zed holds exactly this version.
+set -eu
+[ "$#" -eq 0 ] || { [ "$#" -eq 1 ] && [ "$1" = --check ]; } || { echo 'Usage: ./install [--check]' >&2; exit 2; }
+root=$(CDPATH= cd -- "$(dirname -- "$(readlink -f -- "$0")")" && pwd -P)
+case ${XDG_DATA_HOME:-} in /*) data=$XDG_DATA_HOME ;; *) data=$HOME/.local/share ;; esac
+app=$data/quarto-zed
+extensions=$data/zed/extensions
+id=$(sed -n 's/^id = "\([a-z0-9-]*\)"$/\1/p' "$root/extension.toml")
+[ -n "$id" ] || { echo 'Missing or invalid extension ID in extension.toml.' >&2; exit 1; }
+target=$extensions/installed/$id
+# What Zed loads, and what an installed version is made of.
+extension='extension.toml LICENSE NOTICE.md languages grammars'
+shipped="install $extension"
+
+# The content of some paths under a directory, by name and checksum.
+digest() (
+    cd -- "$1" || exit 1
+    shift
+    find "$@" -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum | sha256sum | cut -c1-20
+)
+work=
+trap '[ -z "$work" ] || rm -rf -- "${work:?}"' EXIT
+trap 'exit 1' HUP INT TERM
+work=$(mktemp -d)
+# shellcheck disable=SC2086 -- the lists are split into paths
+(cd -- "$root" && tar -cf - $extension) | tar -C "$work" -xf -
+# shellcheck disable=SC2086
+identity=$(digest "$root" $shipped)
+zed_current() { [ -d "$target" ] && [ ! -L "$target" ] && [ "$(digest "$target" .)" = "$(digest "$work" .)" ]; }
+
+if [ "$#" -eq 1 ]; then
+    [ -x "$app/current/install" ] && [ "$(basename -- "$(readlink -f -- "$app/current")")" = "$identity" ] &&
+        zed_current && exit 0
+    exit 1
+fi
+[ -s "$root/grammars/quarto.wasm" ] || { echo 'Missing grammars/quarto.wasm.' >&2; exit 1; }
+
+mkdir -p -- "$app/releases" "$extensions/installed"
+release=$app/releases/$identity
+if [ ! -d "$release" ]; then
+    staging=$(mktemp -d "$app/releases/.staging.XXXXXXXX")
+    # shellcheck disable=SC2086
+    (cd -- "$root" && tar -cf - $shipped) | tar -C "$staging" -xf -
+    mv -T -- "$staging" "$release"
+fi
+
+if ! zed_current; then
+    staging=$(mktemp -d "$extensions/$id.XXXXXXXX")
+    cp -R "$work/." "$staging/"
+    chmod 755 "$staging"
+    # The previous directory is set aside and comes back if the new one cannot take its place.
+    aside=
+    if [ -e "$target" ] || [ -L "$target" ]; then
+        aside=$(mktemp -d "$extensions/$id.previous.XXXXXXXX")
+        mv -T -- "$target" "$aside/$id"
+    fi
+    if ! mv -T -- "$staging" "$target"; then
+        [ -z "$aside" ] || mv -T -- "$aside/$id" "$target"
+        rm -rf -- "${staging:?}"
+        exit 1
+    fi
+    [ -z "$aside" ] || rm -rf -- "${aside:?}"
+    echo "Installed Quarto in $target (restart Zed)."
+fi
+
+previous=$(readlink -f -- "$app/current" 2>/dev/null) || previous=
+if [ "$previous" != "$release" ]; then
+    ln -sfnT -- "releases/$identity" "$app/current.new"
+    mv -fT -- "$app/current.new" "$app/current"
+    for old in "$app"/releases/*; do
+        [ "$old" = "$release" ] || [ "$old" = "$previous" ] || rm -rf -- "${old:?}"
+    done
+fi
