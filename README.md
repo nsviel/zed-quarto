@@ -1,10 +1,26 @@
-# Quarto 2 pour Zed
+# Quarto for Zed
 
-Colorisation de `.qmd` à partir de la grammaire officielle de Quarto 2, injections de langages et plan par commentaires `<!-- BLOC: … -->`.
+Syntax highlighting for `.qmd` files in Zed, using the Quarto 2 grammar bundled with the extension. The outline includes slide blocks marked with `<!-- BLOC: … -->`. Language injections use the corresponding grammars available in your Zed profile.
 
-Sous Linux, `./install` installe le WASM fourni et les requêtes dans Zed, depuis une copie gardée sous `$XDG_DATA_HOME/quarto-zed` : les sources peuvent ensuite être supprimées. `./install --check` le vérifie sans rien écrire. Le bouton **Install Dev Extension** tente de recompiler la grammaire et échoue avec `symbol exported via --export not found: tree_sitter_quarto`.
+On Linux, download `quarto-zed.tar.gz` from the [latest stable release](https://github.com/nsviel/quarto-zed/releases/latest).
 
-Depuis ce dépôt, pour essayer l’extension dans un profil isolé.
+```sh
+tar -xzf quarto-zed.tar.gz
+cd quarto-zed
+./install
+```
+
+Restart Zed and open a `.qmd` file. Run `./install --check` from the extracted archive to verify the installed version. If you have an older Quarto extension installed under the ID `quarto`, follow the [migration instructions](#migrate-from-the-old-extension-id) before installing.
+
+See the [development documentation](docs/development/zed.md) for grammar builds and qualification, and the [notices](NOTICE.md) for upstream attributions. The extension is distributed under the [MIT license](LICENSE).
+
+## Migrate from the old extension ID
+
+Quit Zed and move the extension installed as `quarto` out of `extensions/installed/` before running the installer. Both packages register the Quarto language for `.qmd` files. The new package ID is `nsviel-quarto2`.
+
+## Development on `main`
+
+The release archive includes the compiled WASM and uses a retained copy under `$XDG_DATA_HOME/quarto-zed` (default `~/.local/share/quarto-zed`). Zed reads its extensions under `${XDG_DATA_HOME:-$HOME/.local/share}/zed`. For development from a checkout, use the same installer in an isolated profile.
 
 ```sh
 profile=$(mktemp -d)
@@ -12,26 +28,14 @@ XDG_DATA_HOME=$profile/data ./install
 zed --user-data-dir "$profile/data/zed" tests/qualification.qmd
 ```
 
-L’identifiant du paquet est `nsviel-quarto2`. Pour migrer un profil qui utilise encore une extension installée sous `quarto`, quitter Zed et déplacer cette ancienne extension hors de `extensions/installed/` avant de lancer le script. Les deux paquets déclarent le langage Quarto pour les fichiers `.qmd`. Zed est lu sous `${XDG_DATA_HOME:-$HOME/.local/share}/zed`. Les couleurs HTML, LaTeX et WGSL utilisent respectivement les extensions Zed HTML, LaTeX et WGSL/WESL si elles sont installées dans ce profil.
+Zed's **Install Dev Extension** rebuild path currently fails with `symbol exported via --export not found: tree_sitter_quarto`. Use the bundled WASM or the documented [grammar build](docs/development/zed.md).
 
-Voir la [documentation](docs/README.md) pour la reconstruction du WASM et la qualification.
+## Publishing
 
-L’extension est distribuée sous [licence MIT](LICENSE). Voir les [attributions](NOTICE.md) pour le parseur et les composants tiers.
-
-## Publier une version
-
-Les machines consomment uniquement la dernière release GitHub stable (ni brouillon ni préversion) : pousser sur `main`
-ne distribue rien. Il faut `gh` authentifié sur le poste de publication.
+Machines use the latest stable GitHub release. The release script requires authenticated `gh`, a clean `main` synchronized with `origin/main`, and a fresh tag matching `extension.toml`. It runs `tests/install.sh` and creates `dist/quarto-zed.tar.gz`.
 
 ```sh
-git push origin main
-scripts/release.sh vX.Y.Z                      # notes générées par GitHub
-scripts/release.sh vX.Y.Z --notes "Résumé."    # ou --notes-file FICHIER
+scripts/release.sh vX.Y.Z
 ```
 
-Le script exige un `main` propre et identique à `origin/main`, refuse un tag déjà placé ailleurs, lance
-`tests/install.sh`, construit `dist/quarto-zed.tar.gz` depuis ce commit puis crée la release et son tag. La version doit être celle d'`extension.toml`. Pour corriger
-une release publiée, publier une version supérieure sans déplacer le tag.
-
-Contrat de l'archive : un dossier `quarto-zed/` contenant `install` (copie tout sous `$XDG_DATA_HOME/quarto-zed/` et bascule
-`current`, sans dépendre des sources), `install --check` (lecture seule) et, au besoin, `packages.arch`.
+Use `--notes` or `--notes-file` for custom notes. Publish a higher version for corrections. The archive has a `quarto-zed/` root with `install`. Installations are activated via `current` and verified with `install --check`.
